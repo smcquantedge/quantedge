@@ -8,7 +8,7 @@
   <link rel="icon" href="assets/smc-logo.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <header class="top">
@@ -48,13 +48,15 @@
 
     <section id="tab-overview" class="pane on">
       <div class="kpi" id="kpi"></div>
-      <div class="card">
+      <div class="dash">
+      <div class="card grow">
         <h2>Cumulative return vs market indices</h2>
         <p class="sub">Profit reinvested every month, valued at every close. Indices show price change over the same period.</p>
         <div class="chart tall"><canvas id="c-growth"></canvas></div>
         <h3>Drawdown</h3>
         <div class="chart short"><canvas id="c-dd"></canvas></div>
       </div>
+      <div class="side">
       <div class="card">
         <h2>Comparison with Nifty 50, Nifty 500 and BSE 500</h2>
         <div class="scroll"><table id="t-cmp"></table></div>
@@ -65,19 +67,23 @@
         <p class="sub" id="trail-note"></p>
         <div class="scroll"><table id="t-trail"></table></div>
       </div>
+      </div>
+      </div>
       <div class="feat" id="feat"></div>
     </section>
 
     <section id="tab-returns" class="pane">
+      <div class="dash">
       <div class="card">
         <h2>Monthly returns, %</h2>
         <div class="scroll"><table id="t-grid" class="grid"></table></div>
         <p class="sub" id="grid-note"></p>
       </div>
-      <div class="card">
+      <div class="card grow">
         <h2>Calendar-year returns</h2>
         <p class="sub">Each year's months compounded, against Nifty 500 over the same months.</p>
         <div class="chart"><canvas id="c-year"></canvas></div>
+      </div>
       </div>
     </section>
 
@@ -112,6 +118,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="data.js?v=1"></script>
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
