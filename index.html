@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MAQS | Multi Asset Quant Strategy | SMC QuantEdge</title>
+  <meta name="description" content="MAQS, the Multi Asset Quant Strategy from SMC QuantEdge: back-tested performance, risk ratios and monthly returns.">
+  <link rel="icon" href="assets/smc-logo.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-in">
+      <img src="assets/smc-logo.webp" alt="SMC, moneywise. be wise." class="logo">
+      <div class="top-r">
+        <b>SMC QuantEdge</b>
+        <span id="asof"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-l">
+        <p class="eyebrow" id="full"></p>
+        <h1 id="name"></h1>
+        <p class="tag" id="tag"></p>
+        <p class="desc" id="desc"></p>
+        <a class="btn" id="pdf" href="MAQS_Factsheet.pdf" download>Download factsheet (PDF)</a>
+      </div>
+      <div class="hero-r">
+        <label for="amt">If you had invested</label>
+        <div class="amt"><span>₹</span><input id="amt" type="text" inputmode="numeric" value="10,00,000" autocomplete="off"></div>
+        <p class="calc-l">it would have grown to</p>
+        <p class="calc-v" id="calc-v"></p>
+        <p class="calc-s" id="calc-s"></p>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="on" data-tab="overview">Overview</button>
+      <button data-tab="returns">Monthly returns</button>
+      <button data-tab="rolling">Rolling returns</button>
+      <button data-tab="risk">Risk and ratios</button>
+    </nav>
+
+    <section id="tab-overview" class="pane on">
+      <div class="kpi" id="kpi"></div>
+      <div class="card">
+        <h2>Cumulative return vs market indices</h2>
+        <p class="sub">Profit reinvested every month, valued at every close. Indices show price change over the same period.</p>
+        <div class="chart tall"><canvas id="c-growth"></canvas></div>
+        <h3>Drawdown</h3>
+        <div class="chart short"><canvas id="c-dd"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Comparison with Nifty 50, Nifty 500 and BSE 500</h2>
+        <div class="scroll"><table id="t-cmp"></table></div>
+        <p class="sub" id="cmp-note"></p>
+      </div>
+      <div class="card">
+        <h2>Trailing returns</h2>
+        <p class="sub" id="trail-note"></p>
+        <div class="scroll"><table id="t-trail"></table></div>
+      </div>
+      <div class="feat" id="feat"></div>
+    </section>
+
+    <section id="tab-returns" class="pane">
+      <div class="card">
+        <h2>Monthly returns, %</h2>
+        <div class="scroll"><table id="t-grid" class="grid"></table></div>
+        <p class="sub" id="grid-note"></p>
+      </div>
+      <div class="card">
+        <h2>Calendar-year returns</h2>
+        <p class="sub">Each year's months compounded, against Nifty 500 over the same months.</p>
+        <div class="chart"><canvas id="c-year"></canvas></div>
+      </div>
+    </section>
+
+    <section id="tab-rolling" class="pane">
+      <div class="card">
+        <h2>Rolling returns</h2>
+        <p class="sub">Imagine a different investor starting at every month-end and holding for exactly 1 year, or exactly 3 years. Each gets their own result; this table is all of them, not one lucky start date.</p>
+        <div class="scroll"><table id="t-roll"></table></div>
+        <p class="sub">3-year figures are per year. "Beat Nifty 500" counts the start dates on which MAQS finished ahead of the index over the same months.</p>
+      </div>
+      <div class="card">
+        <h2>Rolling 1-year return</h2>
+        <p class="sub">Return over the 12 months ending at each month-end.</p>
+        <div class="chart"><canvas id="c-roll"></canvas></div>
+      </div>
+    </section>
+
+    <section id="tab-risk" class="pane">
+      <div class="two" id="tables"></div>
+      <p class="sub" id="note"></p>
+    </section>
+
+    <p class="disc" id="disc"></p>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <img src="assets/smc-logo.webp" alt="SMC" class="logo sm">
+      <div><b>SMC QuantEdge</b> · 11/6B, Shanti Chamber, Pusa Road, New Delhi – 110005</div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="data.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
