@@ -71,7 +71,8 @@ td.pos { color: var(--pos); }
 td small { color: var(--muted); font-size: 12px; margin-left: 6px; }
 tr.me td { font-weight: 700; color: #0e7f6c; background: var(--teal-soft); }
 tr.me td.neg { color: var(--neg); }
-.grid td, .grid th { text-align: center; padding: 8px 6px; }
+.grid td, .grid th { text-align: center; padding: 8px 4px; }
+.grid thead th { letter-spacing: .02em; }
 .grid td:first-child { text-align: left; font-weight: 700; }
 .grid td.yr { font-weight: 800; border-left: 2px solid var(--teal); }
 .grid td.ix { color: var(--muted); }
@@ -90,6 +91,14 @@ tr.me td.neg { color: var(--neg); }
 .foot-in { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 14px; padding-bottom: 14px; font-size: 13px; color: var(--muted); }
 .foot b { color: var(--ink); }
 
+.card-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.card-h h2 { margin: 0; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: #f5f6f9; }
+.seg button { border: 0; background: none; font: 600 12.5px Inter, "Segoe UI", sans-serif; color: var(--muted); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+.seg button.on { background: var(--navy); color: #fff; }
+.seg button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+td.sep { border-left: 2px solid var(--teal); }
+tr.tot td { font-weight: 700; border-top: 2px solid var(--teal); background: #f5f6f9; }
 .grid td.mcell { cursor: pointer; }
 .grid td.mcell:hover, .grid td.mcell:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
 .hint { font-size: 13px; font-weight: 600; color: var(--navy); margin-top: 6px; }
@@ -132,7 +141,7 @@ b.neg { color: var(--neg); } b.pos { color: var(--pos); }
 }
 @media (min-width: 1650px) {          /* wide window: charts and tables side by side */
   .dash { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
-  #tab-returns .dash { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+  #tab-returns .dash { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); }
   .side table { font-size: 13px; }
   .side th, .side td { padding: 9px 7px; }
   .side thead th { font-size: 10.5px; letter-spacing: .02em; }

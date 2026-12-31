@@ -65,24 +65,39 @@ $('trail-note').textContent = 'Completed months to ' + QE.asof + ', profit reinv
 QE.feats.forEach(([a, t]) => { const d = el('div'); d.appendChild(el('b', a)); d.appendChild(el('p', t)); $('feat').appendChild(d); });
 
 // ---- monthly grid
-(function () {
-  const M = QE.monthly, by = Object.fromEntries(M.months.map((m, i) => [m, M.maqs[i]]));
-  const rows = QE.yearly.years.map((y, k) => {
-    let full = true;
-    const cells = MON.map((_, i) => {
-      const m = y + '-' + String(i + 1).padStart(2, '0'), v = by[m];
-      if (v == null) { full = false; return { t: '–', c: 'na' }; }
+let basis = 'cal', yearChart = null;                       // calendar year | financial year (April to March)
+function drawYears() {
+  const M = QE.monthly, by = Object.fromEntries(M.months.map((m, i) => [m, M.maqs[i]])), Y = QE.years[basis];
+  const heads = basis === 'cal' ? MON : [...MON.slice(3), ...MON.slice(0, 3)], word = basis === 'cal' ? 'Calendar-year' : 'Financial-year';
+  table('t-grid', ['Year', ...heads, 'Year', ...IDX], Y.map(o => [o.label + (o.part ? '*' : ''),
+    ...o.keys.map(m => {
+      const v = m == null ? null : by[m];
+      if (v == null) return { t: '–', c: 'na' };
       if (v < 0) return { t: pct(v, 1, false), bg: '#fbe4e1', fg: '#b42318', m };
       const a = Math.min(v / .12, 1) * .55 + .08;
       return { t: pct(v, 1, false), bg: `rgba(18,163,138,${a.toFixed(2)})`, fg: a > .4 ? '#fff' : '#1d2130', m };
-    });
-    const yv = QE.yearly.maqs[k];
-    return [y + (full ? '' : '*'), ...cells, { t: pct(yv, 1, false), c: 'yr' + (yv < 0 ? ' neg' : '') },
-      ...IDX.map(n => ({ t: pct(QE.yearly.idx[n][k], 1, false), c: 'ix' + (QE.yearly.idx[n][k] < 0 ? ' neg' : '') }))];
-  });
-  table('t-grid', ['Year', ...MON, 'Year', ...IDX], rows);
+    }),
+    { t: pct(o.ret[0], 1, false), c: 'yr' + (o.ret[0] < 0 ? ' neg' : '') },
+    ...o.ret.slice(1).map(v => ({ t: pct(v, 1, false), c: 'ix' + (v < 0 ? ' neg' : '') }))]));
   $('grid-note').textContent = '* Part year. Year = the months compounded. Index columns: price change over the same months.';
-})();
+  const row = o => [o.label + (o.part ? '*' : ''), ...o.ret.map(signed), ...o.dd.map((v, k) => ({ t: pct(v, 1, false), c: (v < 0 ? 'neg' : '') + (k ? '' : ' sep') }))];
+  table('t-years', ['Year', QE.name, ...IDX, QE.name + ' max DD', ...IDX.map(n => n + ' max DD')], [...Y.map(row), row(QE.years.total)], k => k === Y.length ? 'tot' : '');
+  $('year-h').textContent = word + ' returns';
+  $('years-h').textContent = word + ' returns and drawdown';
+  $('years-note').textContent = 'Return for the year, and max DD: the largest fall from a peak within that year. ' + (basis === 'fy' ? 'Financial year = April to March. ' : '') + '* Part year.';
+  if (yearChart) {
+    yearChart.data.labels = Y.map(o => o.label.replace('FY ', ''));
+    yearChart.data.datasets[0].data = Y.map(o => o.ret[0] * 100);
+    yearChart.data.datasets[1].data = Y.map(o => o.ret[1 + IDX.indexOf('NIFTY 500')] * 100);
+    yearChart.update();
+  }
+}
+drawYears();
+document.querySelectorAll('#basis button').forEach(b => b.addEventListener('click', () => {
+  basis = b.dataset.basis;
+  document.querySelectorAll('#basis button').forEach(x => x.classList.toggle('on', x === b));
+  drawYears();
+}));
 
 // ---- month popup: the portfolio held in a completed month (QH, holdings.js). Past months only.
 const pp = (x, d = 2) => (x < 0 ? '−' : '+') + Math.abs(x).toFixed(d) + '%';
@@ -125,8 +140,8 @@ $('t-grid').addEventListener('click', e => { const td = e.target.closest('td[dat
 $('t-grid').addEventListener('keydown', e => { const td = e.target.closest('td[data-m]'); if (td && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openMonth(td.dataset.m); } });
 
 // ---- rolling table
-table('t-roll', ['Holding period', 'Start dates', 'Made money', 'Worst', 'Average', 'Best', 'Nifty 500 average', 'Nifty 500 worst', 'Beat Nifty 500'],
-  QE.roll.map(r => [r.period, String(r.windows), r.positive + ' of ' + r.windows, signed(r.worst), signed(r.avg), signed(r.best),
+table('t-roll', ['Holding period', 'Start dates checked', 'Made money', 'Worst', 'Average', 'Best', 'Nifty 500 average', 'Nifty 500 worst', 'Beat Nifty 500'],
+  QE.roll.map(r => [r.period, r.windows.toLocaleString('en-IN') + ' ' + r.basis, r.positive + ' of ' + r.windows, signed(r.worst), signed(r.avg), signed(r.best),
     signed(r.idx_avg), signed(r.idx_worst), r.beat + ' of ' + r.windows]));
 
 // ---- ratio tables
@@ -180,14 +195,18 @@ const draw = {
       data: { labels: D.dates, datasets: [{ label: 'Drawdown', data: D.dd, borderColor: '#c0392b', backgroundColor: 'rgba(192,57,43,.28)', fill: 'origin', borderWidth: 1, pointRadius: 0, pointHoverRadius: 3 }] } });
   },
   returns() {
-    const Y = QE.yearly, o = base(p1); o.scales.y.ticks.callback = p0; o.plugins.legend.labels.pointStyle = 'rect';
-    const bar = (label, d, c) => ({ label, data: d.map(v => v * 100), backgroundColor: c, borderRadius: 4, borderColor: '#fff', borderWidth: 1, maxBarThickness: 46 });
-    new Chart($('c-year'), { type: 'bar', options: o, data: { labels: Y.years, datasets: [bar(QE.name, Y.maqs, COL.MAQS), bar('NIFTY 500', Y.idx['NIFTY 500'], COL['NIFTY 500'])] } });
+    const o = base(p1); o.scales.y.ticks.callback = p0; o.plugins.legend.labels.pointStyle = 'rect';
+    const bar = (label, c) => ({ label, data: [], backgroundColor: c, borderRadius: 4, borderColor: '#fff', borderWidth: 1, maxBarThickness: 46 });
+    yearChart = new Chart($('c-year'), { type: 'bar', options: o, data: { labels: [], datasets: [bar(QE.name, COL.MAQS), bar('NIFTY 500', COL['NIFTY 500'])] } });
+    drawYears();
   },
   rolling() {
-    const R = QE.roll[0], o = base(p1); o.scales.y.ticks.callback = p0; o.scales.x.ticks.maxTicksLimit = 9;
+    const R = QE.roll.find(r => r.ends), o = base(p1);          // day-wise 1-year windows
+    const tick = function (v, i) { return i > 0 && R.ends[i].slice(0, 7) !== R.ends[i - 1].slice(0, 7) && /-(01|07)$/.test(R.ends[i].slice(0, 7)) ? monthName(R.ends[i].slice(0, 7)) : null; };
+    o.scales.y.ticks.callback = p0; o.scales.x.ticks = { autoSkip: false, maxRotation: 0, callback: tick };
+    o.plugins.tooltip.callbacks.title = t => { const d = t[0].label; return '1 year to ' + d.slice(8) + ' ' + monthName(d.slice(0, 7)); };
     new Chart($('c-roll'), { type: 'line', plugins: [crosshair], options: o,
-      data: { labels: R.ends.map(monthName), datasets: [line(QE.name, R.maqs.map(v => v * 100), 2.4), line('NIFTY 500', R.idx.map(v => v * 100))] } });
+      data: { labels: R.ends, datasets: [line(QE.name, R.maqs, 2.2), line('NIFTY 500', R.idx)] } });
   },
   risk() {},
 };
@@ -203,3 +222,4 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
 const qm = new URLSearchParams(location.search).get('m');          // ?m=2026-04 opens that month's portfolio
 show(qm && typeof QH !== 'undefined' && QH[qm] ? 'returns' : draw[location.hash.slice(1)] ? location.hash.slice(1) : 'overview');
 if (qm) openMonth(qm);
+if (new URLSearchParams(location.search).get('year') === 'fy') { document.querySelector('#basis [data-basis=fy]').click(); if (!qm) show('returns'); }   // ?year=fy

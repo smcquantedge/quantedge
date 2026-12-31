@@ -8,7 +8,7 @@
   <link rel="icon" href="assets/smc-logo.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <header class="top">
@@ -75,29 +75,40 @@
     <section id="tab-returns" class="pane">
       <div class="dash">
       <div class="card">
-        <h2>Monthly returns, %</h2>
+        <div class="card-h">
+          <h2>Monthly returns, %</h2>
+          <div class="seg" id="basis" role="group" aria-label="Year type">
+            <button class="on" data-basis="cal">Calendar year</button>
+            <button data-basis="fy">Financial year</button>
+          </div>
+        </div>
         <div class="scroll"><table id="t-grid" class="grid"></table></div>
         <p class="sub" id="grid-note"></p>
         <p class="hint">Click any month to open the portfolio held in it.</p>
       </div>
       <div class="card grow">
-        <h2>Calendar-year returns</h2>
+        <h2 id="year-h">Calendar-year returns</h2>
         <p class="sub">Each year's months compounded, against Nifty 500 over the same months.</p>
         <div class="chart"><canvas id="c-year"></canvas></div>
       </div>
+      </div>
+      <div class="card">
+        <h2 id="years-h">Calendar-year returns and drawdown</h2>
+        <p class="sub" id="years-note"></p>
+        <div class="scroll"><table id="t-years"></table></div>
       </div>
     </section>
 
     <section id="tab-rolling" class="pane">
       <div class="card">
         <h2>Rolling returns</h2>
-        <p class="sub">Imagine a different investor starting at every month-end and holding for exactly 1 year, or exactly 3 years. Each gets their own result; this table is all of them, not one lucky start date.</p>
+        <p class="sub">Imagine a different investor starting on every trading day (or every month-end) and holding for exactly 1 year, or exactly 3 years. Each gets their own result; this table is all of them, not one lucky start date.</p>
         <div class="scroll"><table id="t-roll"></table></div>
-        <p class="sub">3-year figures are per year. "Beat Nifty 500" counts the start dates on which MAQS finished ahead of the index over the same months.</p>
+        <p class="sub">3-year figures are per year. "Beat Nifty 500" counts the start dates on which MAQS finished ahead of the index over the same dates.</p>
       </div>
       <div class="card">
         <h2>Rolling 1-year return</h2>
-        <p class="sub">Return over the 12 months ending at each month-end.</p>
+        <p class="sub">Day-wise: the return over the 1 year ending on each trading day.</p>
         <div class="chart"><canvas id="c-roll"></canvas></div>
       </div>
     </section>
@@ -135,8 +146,8 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script src="data.js?v=2"></script>
+  <script src="data.js?v=3"></script>
   <script src="holdings.js?v=1"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
