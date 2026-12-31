@@ -8,7 +8,7 @@
   <link rel="icon" href="assets/smc-logo.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <header class="top">
@@ -78,6 +78,7 @@
         <h2>Monthly returns, %</h2>
         <div class="scroll"><table id="t-grid" class="grid"></table></div>
         <p class="sub" id="grid-note"></p>
+        <p class="hint">Click any month to open the portfolio held in it.</p>
       </div>
       <div class="card grow">
         <h2>Calendar-year returns</h2>
@@ -109,6 +110,23 @@
     <p class="disc" id="disc"></p>
   </main>
 
+  <dialog id="month" aria-labelledby="m-title">
+    <div class="m-head">
+      <div><h2 id="m-title"></h2><span class="sub">Monthly performance against the indices, and the portfolio that produced it</span></div>
+      <button id="m-close" aria-label="Close">✕</button>
+    </div>
+    <div class="m-body">
+      <div class="m-strip" id="m-strip"></div>
+      <div class="m-bar">
+        <h3 id="m-count"></h3>
+        <label>Invest <span>₹</span><input id="m-amt" type="text" inputmode="numeric" autocomplete="off"></label>
+      </div>
+      <div class="scroll"><table id="t-book"></table></div>
+      <div class="m-sum" id="m-sum"></div>
+      <p class="sub">Weight = target weight in the model portfolio. Return = price move across the month, from the buy price (the month's opening price) to the month-end price. Quantity is whole shares for your amount, at least 1 of each, so the amount invested can differ from what you typed.</p>
+    </div>
+  </dialog>
+
   <footer class="foot">
     <div class="wrap foot-in">
       <img src="assets/smc-logo.webp" alt="SMC" class="logo sm">
@@ -117,7 +135,8 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script src="data.js?v=1"></script>
-  <script src="app.js?v=2"></script>
+  <script src="data.js?v=2"></script>
+  <script src="holdings.js?v=1"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

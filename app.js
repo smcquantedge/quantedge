@@ -27,6 +27,7 @@ function table(id, head, rows, rowCls = () => '') {
       const td = el('td', o.t, o.c);
       if (o.s) td.appendChild(el('small', o.s));
       if (o.bg) { td.style.background = o.bg; td.style.color = o.fg; }
+      if (o.m) { td.dataset.m = o.m; td.tabIndex = 0; td.setAttribute('role', 'button'); td.classList.add('mcell'); td.title = 'Open the ' + monthName(o.m) + ' portfolio'; }
       tr.appendChild(td);
     });
   });
@@ -69,11 +70,11 @@ QE.feats.forEach(([a, t]) => { const d = el('div'); d.appendChild(el('b', a)); d
   const rows = QE.yearly.years.map((y, k) => {
     let full = true;
     const cells = MON.map((_, i) => {
-      const v = by[y + '-' + String(i + 1).padStart(2, '0')];
+      const m = y + '-' + String(i + 1).padStart(2, '0'), v = by[m];
       if (v == null) { full = false; return { t: '–', c: 'na' }; }
-      if (v < 0) return { t: pct(v, 1, false), bg: '#fbe4e1', fg: '#b42318' };
+      if (v < 0) return { t: pct(v, 1, false), bg: '#fbe4e1', fg: '#b42318', m };
       const a = Math.min(v / .12, 1) * .55 + .08;
-      return { t: pct(v, 1, false), bg: `rgba(18,163,138,${a.toFixed(2)})`, fg: a > .4 ? '#fff' : '#1d2130' };
+      return { t: pct(v, 1, false), bg: `rgba(18,163,138,${a.toFixed(2)})`, fg: a > .4 ? '#fff' : '#1d2130', m };
     });
     const yv = QE.yearly.maqs[k];
     return [y + (full ? '' : '*'), ...cells, { t: pct(yv, 1, false), c: 'yr' + (yv < 0 ? ' neg' : '') },
@@ -82,6 +83,46 @@ QE.feats.forEach(([a, t]) => { const d = el('div'); d.appendChild(el('b', a)); d
   table('t-grid', ['Year', ...MON, 'Year', ...IDX], rows);
   $('grid-note').textContent = '* Part year. Year = the months compounded. Index columns: price change over the same months.';
 })();
+
+// ---- month popup: the portfolio held in a completed month (QH, holdings.js). Past months only.
+const pp = (x, d = 2) => (x < 0 ? '−' : '+') + Math.abs(x).toFixed(d) + '%';
+const rs = x => (x < 0 ? '−' : '') + '₹' + Math.abs(x).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+const px = x => '₹' + x.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+let book = null;
+function drawBook() {
+  const amt = +$('m-amt').value.replace(/\D/g, '') || 0;
+  let inv = 0;
+  const rows = book.rows.map(([s, sec, w, r, c, p, x], k) => {
+    const q = p > 0 ? Math.max(1, Math.floor(amt * w / 100 / p)) : 0; inv += q * p;
+    return [String(k + 1), s, sec, w.toFixed(2) + '%', { t: pp(r), c: r < 0 ? 'neg' : 'pos' }, { t: pp(c), c: c < 0 ? 'neg' : 'pos' }, px(p), px(x), q.toLocaleString('en-IN'), rs(q * p)];
+  });
+  table('t-book', ['#', 'Stock', 'Sector', 'Weight', 'Return', 'Contribution', 'Buy price', 'Month-end price', 'Qty', 'Amount'], rows,
+    i => /ETF$/.test(book.rows[i][1]) ? 'metal' : '');
+  const sum = $('m-sum'); sum.replaceChildren();
+  [['Held positions', pp(book.held), book.held], ['Positions exited', pp(book.exited), book.exited], ['Portfolio return (month)', pp(book.ret), book.ret],
+    ['Invested', rs(inv), 0], ['Cash left', rs(amt - inv), amt - inv]].forEach(([l, v, sign], k) => {
+    const d = el('div'); d.appendChild(el('span', l)); d.appendChild(el('b', v, sign < 0 ? 'neg' : k < 3 ? 'pos' : '')); sum.appendChild(d);
+  });
+}
+function openMonth(m) {
+  if (typeof QH === 'undefined' || !QH[m]) return;
+  book = QH[m];
+  const i = QE.monthly.months.indexOf(m), strip = $('m-strip');
+  $('m-title').textContent = monthName(m);
+  strip.replaceChildren();
+  [[QE.name, QE.monthly.maqs[i]], ...IDX.map(n => [n, QE.monthly.idx[n][i]])].forEach(([n, v]) => {
+    const d = el('div'); d.appendChild(el('span', n)); d.appendChild(el('b', pct(v, 2), v < 0 ? 'neg' : 'pos')); strip.appendChild(d);
+  });
+  $('m-count').textContent = book.rows.length + ' holdings';
+  if (!$('m-amt').value) $('m-amt').value = $('amt').value || '10,00,000';
+  drawBook();
+  if (!$('month').open) $('month').showModal();
+}
+$('m-amt').addEventListener('input', e => { const v = e.target.value.replace(/\D/g, '').slice(0, 12); e.target.value = v ? (+v).toLocaleString('en-IN') : ''; drawBook(); });
+$('m-close').addEventListener('click', () => $('month').close());
+$('month').addEventListener('click', e => { if (e.target === $('month')) $('month').close(); });      // click on the backdrop
+$('t-grid').addEventListener('click', e => { const td = e.target.closest('td[data-m]'); if (td) openMonth(td.dataset.m); });
+$('t-grid').addEventListener('keydown', e => { const td = e.target.closest('td[data-m]'); if (td && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openMonth(td.dataset.m); } });
 
 // ---- rolling table
 table('t-roll', ['Holding period', 'Start dates', 'Made money', 'Worst', 'Average', 'Best', 'Nifty 500 average', 'Nifty 500 worst', 'Beat Nifty 500'],
@@ -159,4 +200,6 @@ function show(tab) {
   if (!drawn[tab]) { drawn[tab] = true; draw[tab](); }
 }
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { show(b.dataset.tab); history.replaceState(null, '', '#' + b.dataset.tab); }));
-show(draw[location.hash.slice(1)] ? location.hash.slice(1) : 'overview');
+const qm = new URLSearchParams(location.search).get('m');          // ?m=2026-04 opens that month's portfolio
+show(qm && typeof QH !== 'undefined' && QH[qm] ? 'returns' : draw[location.hash.slice(1)] ? location.hash.slice(1) : 'overview');
+if (qm) openMonth(qm);
