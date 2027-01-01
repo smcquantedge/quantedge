@@ -1,5 +1,7 @@
 // MAQS site. Every figure comes pre-computed in data.js (QE); this file only draws it.
 const $ = id => document.getElementById(id);
+// user, 01-01-2027: the first five months ran on two assets, which is why 2022 looks weaker
+const NOTE_2022 = 'January to May 2022: the portfolio was 90% equity and 10% gold, so returns for 2022 may look lower than in later years.';
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const pct = (x, d = 1, sign = true) => (x < 0 ? '−' : sign ? '+' : '') + Math.abs(x * 100).toFixed(d) + '%';
@@ -79,7 +81,7 @@ function drawYears() {
     }),
     { t: pct(o.ret[0], 1, false), c: 'yr' + (o.ret[0] < 0 ? ' neg' : '') },
     ...o.ret.slice(1).map(v => ({ t: pct(v, 1, false), c: 'ix' + (v < 0 ? ' neg' : '') }))]));
-  $('grid-note').textContent = '* Part year. Year = the months compounded. Index columns: price change over the same months.';
+  $('grid-note').textContent = '* Part year. Year = the months compounded. Index columns: price change over the same months. ' + NOTE_2022;
   const row = o => [o.label + (o.part ? '*' : ''), ...o.ret.map(signed), ...o.dd.map((v, k) => ({ t: pct(v, 1, false), c: (v < 0 ? 'neg' : '') + (k ? '' : ' sep') }))];
   table('t-years', ['Year', QE.name, ...IDX, QE.name + ' max DD', ...IDX.map(n => n + ' max DD')], [...Y.map(row), row(QE.years.total)], k => k === Y.length ? 'tot' : '');
   $('year-h').textContent = word + ' returns';
@@ -124,6 +126,7 @@ function openMonth(m) {
   book = QH[m];
   const i = QE.monthly.months.indexOf(m), strip = $('m-strip');
   $('m-title').textContent = monthName(m);
+  $('m-sub').textContent = 'Monthly performance against the indices, and the portfolio that produced it' + (m <= '2022-05' ? '. ' + NOTE_2022 : '');
   strip.replaceChildren();
   [[QE.name, QE.monthly.maqs[i]], ...IDX.map(n => [n, QE.monthly.idx[n][i]])].forEach(([n, v]) => {
     const d = el('div'); d.appendChild(el('span', n)); d.appendChild(el('b', pct(v, 2), v < 0 ? 'neg' : 'pos')); strip.appendChild(d);
