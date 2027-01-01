@@ -57,7 +57,7 @@ calc();
 QE.tiles.forEach(([v, l]) => {
   const d = el('div'); d.appendChild(el('b', v, v[0] === '−' ? 'neg' : '')); d.appendChild(el('span', l)); $('kpi').appendChild(d);
 });
-table('t-cmp', ['', 'Absolute return', 'CAGR', 'Max DD', 'Volatility', 'Sharpe', 'Correlation'],
+table('t-cmp', ['', 'Absolute return', 'Average annual return', 'Max DD', 'Volatility', 'Sharpe', 'Correlation'],
   QE.cmp.map(r => r.map((c, j) => j === 3 ? { t: c, c: 'neg' } : c)), i => i ? '' : 'me');
 $('cmp-note').textContent = QE.period + '. Correlation of ' + QE.name + '’s monthly returns with each index.';
 table('t-trail', ['Period', QE.name, ...IDX, 'vs NIFTY 500'],
